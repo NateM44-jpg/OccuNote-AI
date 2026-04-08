@@ -1,4 +1,4 @@
-import { callOpenAI, patientSummary } from "./_lib/openai.js";
+import { callOpenAI, patientSummary } from "../_lib/openai.js";
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
