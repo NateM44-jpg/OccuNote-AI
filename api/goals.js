@@ -1,21 +1,12 @@
-import { callOpenAI, patientSummary } from "../lib/openai.js";
 export default async function handler(req, res) {
-  if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
-    return res.status(405).json({ error: "Method not allowed." });
-  }
+  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   try {
     const { patientProfile } = req.body || {};
-    const result = await callOpenAI([
-      {
-        role: "system",
-        content: "You are a licensed occupational therapist specializing in occupation-based practice. Generate SMART goals following these strict rules: (1) Each goal MUST begin by naming the patient's specific meaningful occupation, such as 'During meal preparation...' or 'While caring for her two children...'. (2) Include a measurable baseline and target, such as 'from mod assist to min assist' or 'from 2/10 to 7/10 pain-free ROM'. (3) Use action verbs: 'will demonstrate', 'will perform', or 'will complete'. (4) Include a timeframe, such as 'within 6 treatment sessions'. (5) Goals must reflect the selected frame of reference. (6) Never write generic deficit-focused goals; every goal must be anchored to a meaningful occupation the patient values. Return valid JSON with key goals as an array of 3 to 5 strings."
-      },
-      {
-        role: "user",
-        content: JSON.stringify({ task: "Generate SMART goals", patientProfile: patientSummary(patientProfile) })
-      }
-    ]);
+    const frameDescriptions = { MOHO: "Model of Human Occupation", PEO: "Person-Environment-Occupation model", Biomechanical: "Biomechanical frame of reference", Rehabilitative: "Rehabilitative frame of reference", "Sensory Integration": "Sensory Integration frame of reference" };
+    const profile = { ...patientProfile, frameDescription: frameDescriptions[patientProfile.frameOfReference] || patientProfile.frameOfReference };
+    const response = await fetch("https://api.openai.com/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + process.env.OPENAI_API_KEY }, body: JSON.stringify({ model: "gpt-4o", temperature: 0.4, response_format: { type: "json_object" }, messages: [{ role: "system", content: "You are a licensed occupational therapist. Generate SMART goals. Each goal MUST begin with the patient specific meaningful occupation. Include measurable baseline and target. Use action verbs: will demonstrate, will perform, will complete. Include timeframe. Goals must reflect the frame of reference. Never write generic goals. Return valid JSON with key goals as array of 3 to 5 strings." }, { role: "user", content: JSON.stringify({ task: "Generate SMART goals", patientProfile: profile }) }] }) });
+    const data = await response.json();
+    const result = JSON.parse(data.choices[0].message.content);
     return res.status(200).json({ goals: Array.isArray(result.goals) ? result.goals : [] });
   } catch (error) {
     return res.status(500).json({ error: error.message });
