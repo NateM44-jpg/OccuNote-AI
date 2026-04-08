@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/api/goals", "destination": "/api/goals" },
+    { "source": "/api/soap-note", "destination": "/api/soap-note" }
+  ]
+}
