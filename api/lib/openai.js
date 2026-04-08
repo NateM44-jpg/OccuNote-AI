@@ -6,6 +6,16 @@ const frameDescriptions = {
   "Sensory Integration": "Sensory Integration frame of reference focused on processing, regulation, praxis, and participation."
 };
 export function patientSummary(profile) {
+  return { ...profile, frameDescription: frameDescriptions[profile.frameOfReference] || profile.frameOfReference };
+}
+const frameDescriptions = {
+  MOHO: "Model of Human Occupation with emphasis on volition, habituation, performance capacity, and environment.",
+  PEO: "Person-Environment-Occupation model emphasizing fit between client factors, context, and occupation.",
+  Biomechanical: "Biomechanical frame of reference focused on ROM, strength, endurance, edema, and physical capacity.",
+  Rehabilitative: "Rehabilitative frame of reference emphasizing compensation, adaptation, and environmental modification.",
+  "Sensory Integration": "Sensory Integration frame of reference focused on processing, regulation, praxis, and participation."
+};
+export function patientSummary(profile) {
   return {
     ...profile,
     frameDescription: frameDescriptions[profile.frameOfReference] || profile.frameOfReference
